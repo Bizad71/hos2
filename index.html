@@ -1,85 +1,38 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f6b78">
-  <title>مدیریت فعالیت‌های بیمارستان‌ها</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><title>مدیریت مراکز درمانی</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><div class="brand-mark">م</div><div><strong>مدیریت بیمارستان‌ها</strong><small>سامانه شخصی پیگیری و فعالیت‌ها</small></div></div>
-    <div class="top-actions">
-      <span id="saveState" class="save-state"><i></i> ذخیره روی همین دستگاه</span>
-      <button class="btn btn-light" id="importBtn">ورود فایل اکسل</button>
-      <button class="btn btn-primary" id="exportBtn">خروجی اکسل</button>
-      <input id="fileInput" type="file" accept=".xlsx,.xls,.xlsm,.csv" hidden>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="hero">
-      <div><div class="eyebrow">پنل مدیریت شخصی</div><h1>همه پیگیری‌ها، یک‌جا و منظم</h1><p>فعالیت‌های بیمارستان‌ها را ثبت کن، سررسیدها را ببین و گزارش اکسل بگیر.</p></div>
-      <button class="btn btn-add" id="addBtn"><span>＋</span> ثبت فعالیت جدید</button>
-    </section>
-
-    <section class="stats" id="stats">
-      <article class="stat-card"><span class="stat-icon blue">▤</span><div><small>کل فعالیت‌ها</small><strong id="totalCount">۰</strong></div></article>
-      <article class="stat-card"><span class="stat-icon orange">◷</span><div><small>یادآوری‌های امروز</small><strong id="todayCount">۰</strong></div></article>
-      <article class="stat-card"><span class="stat-icon red">!</span><div><small>عقب‌افتاده</small><strong id="lateCount">۰</strong></div></article>
-      <article class="stat-card"><span class="stat-icon green">✓</span><div><small>انجام‌شده</small><strong id="doneCount">۰</strong></div></article>
-    </section>
-
-    <section class="toolbar panel">
-      <div class="searchbox"><span>⌕</span><input id="searchInput" placeholder="جستجو در نام بیمارستان، توضیحات، شماره تماس، برچسب..." autocomplete="off"></div>
-      <div class="filters">
-        <select id="statusFilter"><option value="all">همه وضعیت‌ها</option><option value="open">در انتظار انجام</option><option value="today">یادآوری امروز</option><option value="late">عقب‌افتاده</option><option value="done">انجام‌شده</option><option value="no-date">بدون یادآوری</option></select>
-        <select id="boardFilter"><option value="">همه بوردها</option></select>
-        <select id="tagFilter"><option value="">همه برچسب‌ها</option></select>
-        <select id="sortSelect"><option value="reminder">مرتب‌سازی: نزدیک‌ترین یادآوری</option><option value="newest">جدیدترین فعالیت</option><option value="oldest">قدیمی‌ترین فعالیت</option><option value="title">عنوان فعالیت</option></select>
-      </div>
-    </section>
-
-    <section class="list-head"><div><h2>فهرست فعالیت‌ها</h2><span id="resultCount">۰ مورد</span></div><div class="list-tools"><button class="btn btn-outline" id="clearFilters">پاک‌کردن فیلترها</button><button class="btn btn-outline" id="templateBtn">دانلود قالب اکسل</button></div></section>
-    <section class="panel table-panel">
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>وضعیت</th><th>عنوان فعالیت / بیمارستان</th><th>توضیحات و سوابق</th><th>یادآوری</th><th>برچسب</th><th>لیست بورد</th><th>عملیات</th></tr></thead>
-          <tbody id="taskBody"></tbody>
-        </table>
-      </div>
-      <div class="empty" id="emptyState" hidden><div class="empty-icon">▤</div><strong>موردی پیدا نشد</strong><p>فیلترها را تغییر بده یا یک فعالیت جدید ثبت کن.</p></div>
-      <div class="table-foot"><span id="rangeInfo">نمایش ۰ مورد</span><div class="pagination"><button id="prevPage">قبلی</button><span id="pageInfo">۱ / ۱</span><button id="nextPage">بعدی</button></div></div>
-    </section>
-    <section class="bottom-note"><span>ⓘ</span> اطلاعات در حافظه همین مرورگر ذخیره می‌شود. برای اطمینان، مرتباً خروجی اکسل بگیر.</section>
-  </main>
-
-  <div class="modal-backdrop" id="modalBackdrop" hidden>
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-head"><div><h2 id="modalTitle">ثبت فعالیت جدید</h2><p>هر فعالیت یک ردیف مستقل در اطلاعات اکسل است.</p></div><button class="icon-btn" id="closeModal" aria-label="بستن">×</button></div>
-      <form id="taskForm">
-        <input type="hidden" id="editId">
-        <div class="form-grid">
-          <label class="span-2">عنوان فعالیت / نام بیمارستان *<input id="fTitle" required maxlength="500" placeholder="مثلاً بیمارستان ..."></label>
-          <label class="span-2">توضیحات و سوابق<textarea id="fDesc" rows="5" placeholder="شرح تماس، نام مسئول، شماره تماس و نتیجه پیگیری..."></textarea></label>
-          <label>ایجاد کننده<input id="fCreator" placeholder="نام ایجادکننده"></label>
-          <label>انجام دهنده<input id="fAssignee" placeholder="نام مسئول انجام"></label>
-          <label>زمان ایجاد<input id="fCreated" placeholder="۱۴۰۵/۰۸/۱۶ ۱۰:۳۰"></label>
-          <label>زمان یادآوری<input id="fReminder" placeholder="۱۴۰۵/۰۸/۱۹ ۱۹:۳۰"></label>
-          <label>زمان انجام<input id="fDone" placeholder="در صورت انجام، تاریخ را وارد کن"></label>
-          <label>برچسب<input id="fTag" placeholder="مثلاً تماس بی‌پاسخ"></label>
-          <label>تاخیر بر اساس روز<input id="fDelayDays" placeholder="—"></label>
-          <label>تاخیر بر اساس ساعت<input id="fDelayHours" placeholder="—"></label>
-          <label class="span-2">لیست بورد<input id="fBoard" placeholder="مثلاً بیمارستان / ارسال کاتالوگ"></label>
-        </div>
-        <div class="modal-actions"><button type="button" class="btn btn-outline" id="cancelModal">انصراف</button><button type="submit" class="btn btn-primary">ذخیره فعالیت</button></div>
-      </form>
-    </section>
-  </div>
-
-  <div class="toast" id="toast" role="status"></div>
-  <script src="script.js"></script>
-</body>
-</html>
+<header class="topbar"><button id="backBtn" class="back hidden" aria-label="بازگشت">‹</button><div><strong>مدیریت مراکز درمانی</strong><small id="subTitle">استان‌ها و پروژه‌ها</small></div><button id="homeBtn" class="home">خانه</button></header>
+<main>
+<section id="homeView">
+<div class="welcome"><div><h1>فهرست استان‌ها و پروژه‌ها</h1><p>برای مشاهده مراکز، یک استان را انتخاب کنید.</p></div><div class="total" id="totalCount">—</div></div>
+<input id="provinceSearch" class="search" placeholder="جست‌وجوی استان یا پروژه..." autocomplete="off">
+<div id="provinceGrid" class="province-grid"></div>
+</section>
+<section id="listView" class="hidden">
+<div class="section-head"><div><h2 id="provinceTitle"></h2><p id="provinceMeta"></p></div></div>
+<div class="filters" id="categoryFilters"></div>
+<input id="recordSearch" class="search" placeholder="جست‌وجوی نام مرکز، تلفن یا توضیحات..." autocomplete="off">
+<div class="status-legend"><span class="dot ready"></span> آماده تماس <span class="dot unanswered"></span> تماس بی‌پاسخ <span class="dot sent"></span> کاتالوگ ارسال شد <span class="dot stopped"></span> قطع همکاری</div>
+<div id="recordList" class="record-list"></div>
+</section>
+<section id="detailView" class="hidden">
+<div id="detailContent"></div>
+</section>
+</main>
+<div id="editModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>ویرایش اطلاعات مرکز</h2><button id="closeModal" class="x">×</button></div>
+<form id="editForm">
+<label>نام مرکز<input name="name" required></label>
+<label>استان / پروژه<input name="province" required></label>
+<label>دسته‌بندی<select name="category"><option>بیمارستان</option><option>تصویربرداری</option><option>ارسال کاتالوگ</option><option>شرکت</option><option>مانیتور</option><option>بایگانی</option><option>سایر</option></select></label>
+<label>وضعیت<select name="status"><option>آماده تماس</option><option>تماس بی پاسخ</option><option>کاتالوگ ارسال شد</option><option>پیگیری</option><option>بدون مانیتور تشخیصی</option><option>قطع همکاری</option><option>بدون وضعیت</option></select></label>
+<label>شماره تلفن‌ها <small>هر شماره در یک خط</small><textarea name="phones" rows="3"></textarea></label>
+<label>توضیحات و سوابق<textarea name="description" rows="7"></textarea></label>
+<div class="form-actions"><button type="button" class="btn muted" id="cancelEdit">انصراف</button><button class="btn primary" type="submit">ذخیره تغییرات</button></div>
+</form></div></div>
+<script src="app.js"></script>
+</body></html>
